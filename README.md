@@ -3,41 +3,47 @@
 This fork loads standard BepInEx 6 CoreCLR plugins in XSOverlay Exodus on
 Windows x64. Beta 724 is the build used for verification.
 
-The archive restores the managed runtime components needed by the loader. The
-app loads the startup hook by assembly name using a path in its dependency manifest.
+The installer adds the loader to the XSOverlay configuration and installs the
+matching .NET components. It warns if the XSOverlay build is unverified.
+You can extract the archive directly into the XSOverlay installation folder.
 
 ## Install
 
-1. Select an archive for your XSOverlay build.
-2. Exit XSOverlay in Steam.
-3. Back up the files that the archive will replace.
-4. Extract the archive into the XSOverlay Steam installation root.
-5. Put plugins under `Modules/ApplicationCore/BepInEx/plugins`.
-6. Start XSOverlay from Steam.
+1. Exit XSOverlay in Steam.
+2. Extract the archive.
+3. Double-click `Install-XSOverlayLoader.bat`. If asked, select the XSOverlay Steam installation folder.
+4. Put plugins under `Modules/ApplicationCore/BepInEx/plugins`.
+5. Start XSOverlay from Steam.
 
 Check `Modules/ApplicationCore/BepInEx/LogOutput.log` for plugin status. If the
 loader rejects the installation, check `Modules/ApplicationCore/BepInEx/XSOverlayCompatibility.log`.
-To undo the installation, restore the backed-up files. Remove the files added by the archive.
-Steam file verification can restore original files.
+
+Steam updates and game file verification can restore the original game files.
+After a successful installation, the installer removes its scripts and staging
+folder. If plugins stop loading, extract the ZIP again and run the installer.
+The package requires the matching Windows x64 .NET runtime.
+
+The installer shows the backup directory. If the XSOverlay build is unchanged,
+restore the files from `originals`. After a game update, use Steam file verification
+to restore the current game files. Remove the added files marked in `files.json`.
 
 ## Build the XSOverlay archive
 
-Use PowerShell 7, the .NET 10 SDK, and a clean XSOverlay installation with .NET 10.0.10.
+Use PowerShell 7 and the .NET 10 SDK.
 From the fork root, run:
 
 ```powershell
-pwsh -File pack-xsoverlay.ps1 -GameDirectory 'D:\SteamLibrary\steamapps\common\XSOverlay_Beta'
+pwsh -File pack-xsoverlay.ps1
 ```
 
-The script reads the build from the installation and writes
-`BepInEx-XSOverlay-<version>-Build<build>-win-x64.zip` to `dist/`.
+The script writes `BepInEx-XSOverlay-<version>-win-x64.zip` to `dist/`.
 Use `-RuntimeArchive` to provide a local copy of Microsoft's .NET 10.0.10 Windows
 x64 runtime ZIP. The build verifies its published SHA-512. Use `-Version` for a
 release version. By default the archive name includes the source commit.
 
 To test discovery, build [the example](examples/CoreCLRPlugin) with
 `dotnet build examples/CoreCLRPlugin -c Release "-p:LoaderDirectory=$loaderCore"`,
-where `$loaderCore` is the extracted `Modules/ApplicationCore/BepInEx/core` directory.
+where `$loaderCore` is the extracted `.BepInEx-XSOverlay-Payload/BepInEx/core` directory.
 Copy its `ExamplePlugin.dll` into `Modules/ApplicationCore/BepInEx/plugins`.
 The example writes a message to the loader log.
 
