@@ -63,13 +63,17 @@ Copy-Item -LiteralPath (Join-Path $repo 'LICENSE') -Destination (Join-Path $lice
 Copy-Item -LiteralPath (Join-Path $runtimeRoot 'LICENSE.txt') -Destination (Join-Path $licenses 'dotnet-LICENSE.txt')
 Copy-Item -LiteralPath (Join-Path $runtimeRoot 'ThirdPartyNotices.txt') -Destination (Join-Path $licenses 'dotnet-ThirdPartyNotices.txt')
 
+# OSCQuery uses the HTTP proxy and BigInteger, whose trimmed types fail against the full runtime.
+# Its process watcher also needs the WaitOrTimerCallback forwarder in System.Threading.ThreadPool.
 $runtimeFiles = @(
     'System.Private.CoreLib.dll', 'System.Runtime.dll', 'netstandard.dll', 'mscorlib.dll', 'System.Runtime.Loader.dll',
-    'System.Reflection.Primitives.dll', 'System.Reflection.Metadata.dll', 'System.Threading.dll', 'System.Threading.Thread.dll', 'System.Text.RegularExpressions.dll',
+    'System.Reflection.Primitives.dll', 'System.Reflection.Metadata.dll', 'System.Threading.dll', 'System.Threading.Thread.dll',
+    'System.Threading.ThreadPool.dll', 'System.Text.RegularExpressions.dll',
     'System.Reflection.Emit.dll', 'System.Reflection.Emit.ILGeneration.dll', 'System.Reflection.Emit.Lightweight.dll',
     'System.Collections.Concurrent.dll', 'System.Diagnostics.StackTrace.dll', 'System.Runtime.InteropServices.dll',
-    'System.Linq.dll', 'System.Diagnostics.Process.dll', 'System.Net.Requests.dll', 'System.Net.Primitives.dll',
-    'System.Text.Json.dll', 'System.Collections.dll', 'System.Memory.dll', 'System.Numerics.Vectors.dll',
+    'System.Linq.dll', 'System.Diagnostics.Process.dll', 'System.Diagnostics.Tracing.dll',
+    'System.Net.Http.dll', 'System.Net.Requests.dll', 'System.Net.Primitives.dll',
+    'System.Text.Json.dll', 'System.Collections.dll', 'System.Memory.dll', 'System.Numerics.Vectors.dll', 'System.Runtime.Numerics.dll',
     'System.Console.dll', 'System.Diagnostics.TraceSource.dll', 'System.Security.Cryptography.dll', 'System.Runtime.Intrinsics.dll'
 )
 foreach ($name in $runtimeFiles) {
