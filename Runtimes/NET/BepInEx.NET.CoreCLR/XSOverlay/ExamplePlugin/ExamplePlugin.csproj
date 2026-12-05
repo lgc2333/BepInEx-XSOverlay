@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <PropertyGroup>
+        <TargetFramework>net10.0</TargetFramework>
+        <GeneratePackageOnBuild>false</GeneratePackageOnBuild>
+        <GenerateDocumentationFile>false</GenerateDocumentationFile>
+        <LoaderDirectory Condition="'$(LoaderDirectory)' == ''">$(MSBuildThisFileDirectory)../../../../../bin/NET.CoreCLR/net10.0</LoaderDirectory>
+    </PropertyGroup>
+    <ItemGroup>
+        <Reference Include="BepInEx.Core" HintPath="$(LoaderDirectory)/BepInEx.Core.dll" Private="false"/>
+        <Reference Include="BepInEx.NET.Common" HintPath="$(LoaderDirectory)/BepInEx.NET.Common.dll" Private="false"/>
+    </ItemGroup>
+</Project>
