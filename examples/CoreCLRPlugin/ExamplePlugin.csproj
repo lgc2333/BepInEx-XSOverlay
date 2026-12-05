@@ -3,7 +3,7 @@
         <TargetFramework>net10.0</TargetFramework>
         <GeneratePackageOnBuild>false</GeneratePackageOnBuild>
         <GenerateDocumentationFile>false</GenerateDocumentationFile>
-        <LoaderDirectory Condition="'$(LoaderDirectory)' == ''">$(MSBuildThisFileDirectory)../../../../../bin/NET.CoreCLR/net10.0</LoaderDirectory>
+        <LoaderDirectory Condition="'$(LoaderDirectory)' == ''">$(MSBuildThisFileDirectory)../../bin/NET.CoreCLR/net10.0</LoaderDirectory>
     </PropertyGroup>
     <ItemGroup>
         <Reference Include="BepInEx.Core" HintPath="$(LoaderDirectory)/BepInEx.Core.dll" Private="false"/>

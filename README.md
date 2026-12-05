@@ -1,4 +1,44 @@
-﻿<p align="center">
+﻿# BepInEx-XSOverlay
+
+This fork loads standard BepInEx 6 CoreCLR plugins in XSOverlay Exodus. The
+archive targets Windows x64, XSOverlay Beta 724, and the app's .NET 10.0.10 runtime.
+
+The archive restores the managed runtime components needed by the loader. The
+app loads the startup hook by assembly name using a path in its dependency manifest.
+
+## Install
+
+1. Exit XSOverlay in Steam. Back up the files that the archive will replace.
+2. Extract the archive into the XSOverlay Steam installation root. Merge the `Modules` directory.
+3. Put plugins under `Modules/ApplicationCore/BepInEx/plugins` and start XSOverlay from Steam.
+
+Check `Modules/ApplicationCore/BepInEx/LogOutput.log` for plugin status. To undo
+the installation, restore your backed-up files and remove the files added by the archive.
+Steam file verification can restore original files.
+
+## Build the XSOverlay archive
+
+Use PowerShell 7, the .NET 10 SDK, and a clean XSOverlay Beta 724 installation.
+From the fork root, run:
+
+```powershell
+pwsh -File pack-xsoverlay.ps1 -GameDirectory 'D:\SteamLibrary\steamapps\common\XSOverlay_Beta'
+```
+
+The script writes `BepInEx-XSOverlay-<version>-Beta724-win-x64.zip` to `dist/`.
+Use `-RuntimeArchive` to provide a local copy of Microsoft's .NET 10.0.10 Windows
+x64 runtime ZIP. The build verifies its published SHA-512. Use `-Version` for a
+release version. By default the archive name includes the source commit.
+
+To test discovery, build [the example](examples/CoreCLRPlugin) with
+`dotnet build examples/CoreCLRPlugin -c Release "-p:LoaderDirectory=$loaderCore"`,
+where `$loaderCore` is the extracted `Modules/ApplicationCore/BepInEx/core` directory.
+Copy its `ExamplePlugin.dll` into `Modules/ApplicationCore/BepInEx/plugins`.
+The example writes a message to the loader log.
+
+---
+
+<p align="center">
     <img src="https://avatars2.githubusercontent.com/u/39589027?s=256">
 </p>
 

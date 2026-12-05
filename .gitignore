@@ -289,3 +289,7 @@ __pycache__/
 
 # Cake binaries
 tools/
+
+# XSOverlay loader archives and packaging scratch
+/dist/
+/temp/
