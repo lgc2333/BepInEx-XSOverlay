@@ -144,7 +144,9 @@ internal class WindowsConsoleDriver : IConsoleDriver
 
     private static Stream OpenFileStream(IntPtr handle)
     {
+#if !XSOVERLAY_CORECLR
         if (ReflectionHelper.IsCore)
+#endif
         {
             var windowsConsoleStreamType = Type.GetType("System.ConsolePal+WindowsConsoleStream, System.Console", true);
             var constructor = AccessTools.Constructor(windowsConsoleStreamType,
@@ -152,6 +154,7 @@ internal class WindowsConsoleDriver : IConsoleDriver
             return (Stream)constructor.Invoke(new object[] { handle, FileAccess.Write, true });
         }
 
+#if !XSOVERLAY_CORECLR
         var fileHandle = new SafeFileHandle(handle, false);
         var ctorParams = AccessTools.ActualParameters(FileStreamCtor,
                                                       new object[]
@@ -160,6 +163,7 @@ internal class WindowsConsoleDriver : IConsoleDriver
                                                           FileAccess.Write
                                                       });
         return (FileStream) Activator.CreateInstance(typeof(FileStream), ctorParams);
+#endif
     }
 
     private IntPtr GetOutHandle()

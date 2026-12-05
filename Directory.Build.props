@@ -17,6 +17,10 @@
         <PackageOutputPath>$(BuildDir)/NuGet</PackageOutputPath>
         <PackageIcon>logo.png</PackageIcon>
     </PropertyGroup>
+    <PropertyGroup Condition="'$(XSOverlayCoreCLR)' == 'true'">
+        <DefineConstants>$(DefineConstants);XSOVERLAY_CORECLR</DefineConstants>
+        <XSOverlayHarmonyXVersion>2.16.1</XSOverlayHarmonyXVersion>
+    </PropertyGroup>
     <PropertyGroup Condition=" '$(Configuration)' == 'Release' ">
         <GeneratePackageOnBuild>true</GeneratePackageOnBuild>
     </PropertyGroup>

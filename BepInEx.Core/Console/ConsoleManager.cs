@@ -3,8 +3,10 @@ using System.ComponentModel;
 using System.IO;
 using System.Text;
 using BepInEx.Configuration;
+#if !XSOVERLAY_CORECLR
 using BepInEx.Unix;
 using MonoMod.Utils;
+#endif
 
 namespace BepInEx;
 
@@ -96,6 +98,9 @@ public static class ConsoleManager
 
     public static void Initialize(bool alreadyActive, bool useManagedEncoder)
     {
+#if XSOVERLAY_CORECLR
+        Driver = new WindowsConsoleDriver();
+#else
         if (PlatformHelper.Is(Platform.Unix))
             Driver = new LinuxConsoleDriver();
         else if (PlatformHelper.Is(Platform.Windows))
@@ -103,6 +108,7 @@ public static class ConsoleManager
         else
             throw new PlatformNotSupportedException("Was unable to determine console driver for platform " +
                                                     PlatformHelper.Current);
+#endif
 
         Driver.Initialize(alreadyActive, useManagedEncoder);
     }

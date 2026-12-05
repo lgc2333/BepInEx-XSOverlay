@@ -44,11 +44,17 @@ public static class ChainloaderLogHelper
         if (!string.IsNullOrEmpty(Paths.BepInExVersion.Build))
             log.Log(LogLevel.Message, $"Built from commit {Paths.BepInExVersion.Build}");
 
+#if XSOVERLAY_CORECLR
+        Logger.Log(LogLevel.Info, $"System platform: {System.Runtime.InteropServices.RuntimeInformation.OSDescription}");
+        Logger.Log(LogLevel.Info, $"Process architecture: {System.Runtime.InteropServices.RuntimeInformation.ProcessArchitecture}");
+#else
         Logger.Log(LogLevel.Info, $"System platform: {GetPlatformString()}");
         Logger.Log(LogLevel.Info,
                    $"Process bitness: {(PlatformUtils.ProcessIs64Bit ? "64-bit (x64)" : "32-bit (x86)")}");
+#endif
     }
 
+#if !XSOVERLAY_CORECLR
     private static string GetPlatformString()
     {
         var builder = new StringBuilder();
@@ -138,6 +144,7 @@ public static class ChainloaderLogHelper
 
         return builder.ToString();
     }
+#endif
 
     public static void RewritePreloaderLogs()
     {

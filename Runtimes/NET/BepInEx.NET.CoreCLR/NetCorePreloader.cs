@@ -33,7 +33,9 @@ namespace BepInEx.NET.CoreCLR
 
             Log.LogInfo($"Current executable: {Process.GetCurrentProcess().MainModule.FileName}");
             Log.LogInfo($"Entrypoint assembly: {entrypointAssemblyPath ?? "<does not exist>"}");
+#if !XSOVERLAY_CORECLR
             Log.LogInfo($"Launch arguments: {string.Join(' ', Environment.GetCommandLineArgs())}");
+#endif
 
 
             AssemblyBuildInfo executableInfo;

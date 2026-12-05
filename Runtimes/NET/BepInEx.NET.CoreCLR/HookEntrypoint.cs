@@ -2,6 +2,10 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
+#if XSOVERLAY_CORECLR
+using System.Runtime.InteropServices;
+using System.Threading;
+#endif
 using BepInEx.Logging;
 using BepInEx.NET.CoreCLR;
 using BepInEx.NET.Shared;
@@ -13,6 +17,31 @@ internal class StartupHook
 
     public static string DoesNotExistPath = "_doesnotexist_.exe";
 
+#if XSOVERLAY_CORECLR
+    private static int started;
+
+    public static void Initialize()
+    {
+        if (Interlocked.Exchange(ref started, 1) != 0)
+            return;
+
+        var hookPath = typeof(StartupHook).Assembly.Location;
+        if (string.Equals(Environment.GetEnvironmentVariable("DOTNET_STARTUP_HOOKS"), hookPath,
+                          StringComparison.OrdinalIgnoreCase))
+            Environment.SetEnvironmentVariable("DOTNET_STARTUP_HOOKS", null);
+
+        var gameDirectory = AppContext.BaseDirectory;
+        var assemblyPath = Path.Combine(gameDirectory, "XSOverlay.App.dll");
+        if (!OperatingSystem.IsWindows() || RuntimeInformation.ProcessArchitecture != Architecture.X64 ||
+            !string.Equals(Path.GetFileName(Environment.ProcessPath), "XSOverlay.exe", StringComparison.OrdinalIgnoreCase) ||
+            !File.Exists(assemblyPath))
+            throw new PlatformNotSupportedException("This loader requires the Windows x64 XSOverlay application.");
+
+        ResolveDirectories.Add(Path.GetDirectoryName(hookPath));
+        AppDomain.CurrentDomain.AssemblyResolve += SharedEntrypoint.RemoteResolve(ResolveDirectories);
+        NetCorePreloaderRunner.OuterMain(assemblyPath);
+    }
+#else
     public static void Initialize()
     {
         var silentExceptionLog = $"bepinex_preloader_{DateTime.Now:yyyyMMdd_HHmmss_fff}.log";
@@ -137,6 +166,7 @@ internal class StartupHook
 
         return Path.Combine(gameDirectory, DoesNotExistPath);
     }
+#endif
 }
 
 namespace BepInEx.NET.CoreCLR
@@ -164,7 +194,9 @@ namespace BepInEx.NET.CoreCLR
 
         internal static void OuterMain(string filename)
         {
+#if !XSOVERLAY_CORECLR
             PlatformUtils.SetPlatform();
+#endif
 
             Paths.SetExecutablePath(filename);
 

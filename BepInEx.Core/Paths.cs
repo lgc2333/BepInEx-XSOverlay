@@ -108,9 +108,13 @@ public static class Paths
         ExecutablePath = executablePath;
         ProcessName = Path.GetFileNameWithoutExtension(executablePath);
 
+#if XSOVERLAY_CORECLR
+        GameRootPath = Path.GetDirectoryName(executablePath);
+#else
         GameRootPath = PlatformHelper.Is(Platform.MacOS)
                            ? Utility.ParentDirectory(executablePath, 4)
                            : Path.GetDirectoryName(executablePath);
+#endif
 
         if (managedPath != null && gameDataRelativeToManaged)
         {

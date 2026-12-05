@@ -1,19 +1,23 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
     <PropertyGroup>
         <Description>BepInEx Core library</Description>
-        <TargetFrameworks>net35;netstandard2.0</TargetFrameworks>
+        <TargetFrameworks Condition="'$(XSOverlayCoreCLR)' != 'true'">net35;netstandard2.0</TargetFrameworks>
+        <TargetFrameworks Condition="'$(XSOverlayCoreCLR)' == 'true'">net10.0</TargetFrameworks>
         <AutoGenerateBindingRedirects>true</AutoGenerateBindingRedirects>
         <!-- Force nuget assembly output on netstandard2.0 -->
         <CopyLocalLockFileAssemblies>true</CopyLocalLockFileAssemblies>
     </PropertyGroup>
     <ItemGroup>
         <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="All"/>
-        <PackageReference Include="HarmonyX" Version="2.10.2" />
+        <PackageReference Include="HarmonyX" Version="2.10.2" Condition="'$(XSOverlayCoreCLR)' != 'true'" />
+        <PackageReference Include="HarmonyX" Version="$(XSOverlayHarmonyXVersion)" Condition="'$(XSOverlayCoreCLR)' == 'true'" />
         <PackageReference Include="SemanticVersioning" Version="2.0.2"/>
-        <PackageReference Include="MonoMod.Utils" Version="22.7.31.1"/>
+        <PackageReference Include="MonoMod.Utils" Version="22.7.31.1" Condition="'$(XSOverlayCoreCLR)' != 'true'" />
     </ItemGroup>
     <ItemGroup>
         <Compile Remove="Contract\IPlugin.cs"/>
+        <Compile Remove="Console/Unix/**/*.cs" Condition="'$(XSOverlayCoreCLR)' == 'true'" />
+        <Compile Remove="Logging/InterpolatedStringHandlerAttribute.cs" Condition="'$(XSOverlayCoreCLR)' == 'true'" />
     </ItemGroup>
 
     <!-- CopyLocalLockFileAssemblies causes to also output shared assemblies: https://github.com/NuGet/Home/issues/4837#issuecomment-354536302 -->
