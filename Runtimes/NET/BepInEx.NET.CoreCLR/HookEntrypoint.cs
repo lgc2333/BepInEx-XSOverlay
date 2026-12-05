@@ -37,7 +37,11 @@ internal class StartupHook
             !File.Exists(assemblyPath))
             throw new PlatformNotSupportedException("This loader requires the Windows x64 XSOverlay application.");
 
-        ResolveDirectories.Add(Path.GetDirectoryName(hookPath));
+        var coreDirectory = Path.GetDirectoryName(hookPath);
+        if (!XSOverlayCompatibility.Check(gameDirectory, coreDirectory))
+            return;
+
+        ResolveDirectories.Add(coreDirectory);
         AppDomain.CurrentDomain.AssemblyResolve += SharedEntrypoint.RemoteResolve(ResolveDirectories);
         NetCorePreloaderRunner.OuterMain(assemblyPath);
     }

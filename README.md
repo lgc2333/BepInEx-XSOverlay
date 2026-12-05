@@ -1,31 +1,36 @@
 ﻿# BepInEx-XSOverlay
 
-This fork loads standard BepInEx 6 CoreCLR plugins in XSOverlay Exodus. The
-archive targets Windows x64, XSOverlay Beta 724, and the app's .NET 10.0.10 runtime.
+This fork loads standard BepInEx 6 CoreCLR plugins in XSOverlay Exodus on
+Windows x64. Beta 724 is the build used for verification.
 
 The archive restores the managed runtime components needed by the loader. The
 app loads the startup hook by assembly name using a path in its dependency manifest.
 
 ## Install
 
-1. Exit XSOverlay in Steam. Back up the files that the archive will replace.
-2. Extract the archive into the XSOverlay Steam installation root. Merge the `Modules` directory.
-3. Put plugins under `Modules/ApplicationCore/BepInEx/plugins` and start XSOverlay from Steam.
+1. Select an archive for your XSOverlay build.
+2. Exit XSOverlay in Steam.
+3. Back up the files that the archive will replace.
+4. Extract the archive into the XSOverlay Steam installation root.
+5. Put plugins under `Modules/ApplicationCore/BepInEx/plugins`.
+6. Start XSOverlay from Steam.
 
-Check `Modules/ApplicationCore/BepInEx/LogOutput.log` for plugin status. To undo
-the installation, restore your backed-up files and remove the files added by the archive.
+Check `Modules/ApplicationCore/BepInEx/LogOutput.log` for plugin status. If the
+loader rejects the installation, check `Modules/ApplicationCore/BepInEx/XSOverlayCompatibility.log`.
+To undo the installation, restore the backed-up files. Remove the files added by the archive.
 Steam file verification can restore original files.
 
 ## Build the XSOverlay archive
 
-Use PowerShell 7, the .NET 10 SDK, and a clean XSOverlay Beta 724 installation.
+Use PowerShell 7, the .NET 10 SDK, and a clean XSOverlay installation with .NET 10.0.10.
 From the fork root, run:
 
 ```powershell
 pwsh -File pack-xsoverlay.ps1 -GameDirectory 'D:\SteamLibrary\steamapps\common\XSOverlay_Beta'
 ```
 
-The script writes `BepInEx-XSOverlay-<version>-Beta724-win-x64.zip` to `dist/`.
+The script reads the build from the installation and writes
+`BepInEx-XSOverlay-<version>-Build<build>-win-x64.zip` to `dist/`.
 Use `-RuntimeArchive` to provide a local copy of Microsoft's .NET 10.0.10 Windows
 x64 runtime ZIP. The build verifies its published SHA-512. Use `-Version` for a
 release version. By default the archive name includes the source commit.

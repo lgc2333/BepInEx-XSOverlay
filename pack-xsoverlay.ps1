@@ -10,7 +10,6 @@ param(
 $ErrorActionPreference = 'Stop'
 $repo = $PSScriptRoot
 $application = Join-Path (Resolve-Path -LiteralPath $GameDirectory).Path 'Modules/ApplicationCore'
-$gameBuild = 724
 $runtimeVersion = '10.0.10'
 $rid = 'win-x64'
 $runtimeFile = "dotnet-runtime-$runtimeVersion-$rid.zip"
@@ -22,16 +21,18 @@ $manifest = Get-Content -LiteralPath (Join-Path $application $manifestName) -Raw
 $config = Get-Content -LiteralPath (Join-Path $application $configName) -Raw -Encoding UTF8 | ConvertFrom-Json -AsHashtable
 $targetName = $manifest.runtimeTarget.name
 $framework = $config.runtimeOptions.includedFrameworks | Where-Object name -eq 'Microsoft.NETCore.App'
-$settings = @($manifest.libraries.Keys | Where-Object { $_ -like 'XSOverlay.Settings/*' }) -join ', '
-if (!$targetName.EndsWith("/$rid") -or $settings -ne "XSOverlay.Settings/1.0.$gameBuild" -or $framework.version -ne $runtimeVersion) {
-    throw "Expected XSOverlay Beta $gameBuild, $rid and .NET $runtimeVersion. Found $settings, $targetName and .NET $($framework.version)."
+$settingsAssembly = [Reflection.AssemblyName]::GetAssemblyName((Join-Path $application 'XSOverlay.Settings.dll'))
+$settingsVersion = $settingsAssembly.Version.ToString(3)
+$gameBuild = $settingsAssembly.Version.Build
+if (!$targetName.EndsWith("/$rid") -or !$manifest.libraries.Contains("XSOverlay.Settings/$settingsVersion") -or $framework.version -ne $runtimeVersion) {
+    throw "Expected matching XSOverlay assemblies and manifest, $rid and .NET $runtimeVersion. Found XSOverlay.Settings $settingsVersion, $targetName and .NET $($framework.version)."
 }
 if ($manifest.libraries.Contains('XSOverlay.Loader.Runtime/1.0.0') -or $config.runtimeOptions.configProperties.Contains('STARTUP_HOOKS')) {
     throw 'Use a clean XSOverlay installation to build the loader archive.'
 }
 
 if (!$Version) {
-    $commit = & git -C $repo rev-parse --short=12 HEAD
+    $commit = & git -C $repo rev-parse --short HEAD
     if ($LASTEXITCODE -ne 0) { throw 'Could not determine the loader source commit. Set -Version explicitly.' }
     $buildProperties = ([xml](Get-Content -LiteralPath (Join-Path $repo 'Directory.Build.props') -Raw -Encoding UTF8)).Project.PropertyGroup
     $versionPrefix = ($buildProperties.VersionPrefix | Where-Object { $_ } | Select-Object -First 1).Trim()
@@ -50,8 +51,10 @@ if ((Get-FileHash -LiteralPath $RuntimeArchive -Algorithm SHA512).Hash -ne $runt
 $runtimeRoot = Join-Path $work 'runtime'
 Expand-Archive -LiteralPath $RuntimeArchive -DestinationPath $runtimeRoot
 $runtime = Join-Path $runtimeRoot "shared/Microsoft.NETCore.App/$runtimeVersion"
+$nativeHashes = [ordered]@{}
 foreach ($name in 'coreclr.dll', 'clrjit.dll', 'hostpolicy.dll') {
-    if ((Get-FileHash -LiteralPath (Join-Path $application $name)).Hash -ne (Get-FileHash -LiteralPath (Join-Path $runtime $name)).Hash) {
+    $nativeHashes[$name] = (Get-FileHash -LiteralPath (Join-Path $application $name)).Hash
+    if ($nativeHashes[$name] -ne (Get-FileHash -LiteralPath (Join-Path $runtime $name)).Hash) {
         throw "The XSOverlay runtime differs from the matching Microsoft runtime: $name."
     }
 }
@@ -70,13 +73,16 @@ Get-ChildItem -LiteralPath (Join-Path $build 'NET.CoreCLR/net10.0') -File -Filte
 foreach ($name in "$hook.dll", 'BepInEx.Core.dll', 'BepInEx.NET.Common.dll', '0Harmony.dll') {
     if (!(Test-Path -LiteralPath (Join-Path $stageCore $name) -PathType Leaf)) { throw "The loader build is missing $name." }
 }
+@{ runtime = $runtimeVersion; files = $nativeHashes } |
+    ConvertTo-Json -Depth 4 -Compress |
+    Set-Content -LiteralPath (Join-Path $stageCore 'XSOverlayCompatibility.json') -Encoding UTF8
 Copy-Item -LiteralPath (Join-Path $repo 'LICENSE') -Destination (Join-Path $licenses 'BepInEx-LICENSE.txt')
 Copy-Item -LiteralPath (Join-Path $runtimeRoot 'LICENSE.txt') -Destination (Join-Path $licenses 'dotnet-LICENSE.txt')
 Copy-Item -LiteralPath (Join-Path $runtimeRoot 'ThirdPartyNotices.txt') -Destination (Join-Path $licenses 'dotnet-ThirdPartyNotices.txt')
 
 $runtimeFiles = @(
     'System.Private.CoreLib.dll', 'System.Runtime.dll', 'netstandard.dll', 'mscorlib.dll', 'System.Runtime.Loader.dll',
-    'System.Reflection.Primitives.dll', 'System.Threading.dll', 'System.Threading.Thread.dll', 'System.Text.RegularExpressions.dll',
+    'System.Reflection.Primitives.dll', 'System.Reflection.Metadata.dll', 'System.Threading.dll', 'System.Threading.Thread.dll', 'System.Text.RegularExpressions.dll',
     'System.Reflection.Emit.dll', 'System.Reflection.Emit.ILGeneration.dll', 'System.Reflection.Emit.Lightweight.dll',
     'System.Collections.Concurrent.dll', 'System.Diagnostics.StackTrace.dll', 'System.Runtime.InteropServices.dll',
     'System.Linq.dll', 'System.Diagnostics.Process.dll', 'System.Net.Requests.dll', 'System.Net.Primitives.dll',
@@ -100,7 +106,7 @@ $manifest | ConvertTo-Json -Depth 24 | Set-Content -LiteralPath (Join-Path $stag
 $config | ConvertTo-Json -Depth 12 | Set-Content -LiteralPath (Join-Path $stageApp $configName) -Encoding UTF8
 
 $output = (New-Item -ItemType Directory -Force -Path $OutputDirectory).FullName
-$name = "BepInEx-XSOverlay-$Version-Beta$gameBuild-$rid.zip"
+$name = "BepInEx-XSOverlay-$Version-Build$gameBuild-$rid.zip"
 $pending = Join-Path $work $name
 [IO.Compression.ZipFile]::CreateFromDirectory($stage, $pending, [IO.Compression.CompressionLevel]::Optimal, $false)
 $archive = Join-Path $output $name
