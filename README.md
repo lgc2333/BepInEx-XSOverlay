@@ -1,10 +1,12 @@
 ﻿# BepInEx-XSOverlay
 
 This fork loads standard BepInEx 6 CoreCLR plugins in XSOverlay Exodus on
-Windows x64. Beta 724 is the build used for verification.
+Windows x64. It works with Beta 724 and Beta 726. We expect Beta 725 to work.
+We have yet to test it.
 
 The installer adds the loader to the XSOverlay configuration and installs the
-matching .NET components. It warns if the XSOverlay build is unverified.
+matching .NET components. The current installer uses Beta 724 as its
+verification baseline and shows the `unverified` warning on Beta 725 and Beta 726.
 You can extract the archive directly into the XSOverlay installation folder.
 
 ## Install
